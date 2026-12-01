@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MovieBox Admin</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root {
+  --bg:#141414;
+  --panel:#1f1f1f;
+  --card:#292929;
+  --text:#fff;
+  --muted:#aaa;
+  --red:#e50914;
+  --border:#383838;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+header {
+  background:var(--panel);
+  padding:18px 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+}
+.logo {font-size:23px;font-weight:bold}
+.logo i {color:var(--red)}
+button {
+  border:0;
+  padding:11px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  font-weight:bold;
+}
+.primary {background:var(--red);color:white}
+.green {background:#159957;color:white}
+.danger {background:#d52b35;color:white}
+.secondary {background:#444;color:white}
+main {max-width:1200px;margin:auto;padding:25px 18px}
+.panel {
+  background:var(--panel);
+  padding:22px;
+  border-radius:12px;
+  margin-bottom:22px;
+  border:1px solid var(--border);
+}
+h2 {margin-top:0}
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+input,select,textarea {
+  width:100%;
+  padding:13px;
+  background:#141414;
+  border:1px solid #444;
+  color:white;
+  border-radius:6px;
+  margin-top:7px;
+}
+textarea {min-height:110px}
+label {font-size:13px;color:var(--muted)}
+.field {margin-bottom:13px}
+.full {grid-column:1/-1}
+.search {margin-bottom:15px}
+.movie {
+  background:var(--card);
+  padding:13px;
+  border-radius:9px;
+  display:grid;
+  grid-template-columns:80px 1fr auto;
+  gap:15px;
+  align-items:center;
+  margin-bottom:12px;
+}
+.movie img {
+  width:80px;
+  height:110px;
+  object-fit:cover;
+  border-radius:5px;
+}
+.movie h3 {margin:0 0 8px}
+.movie p {color:var(--muted);font-size:13px}
+.actions {display:flex;gap:7px;flex-wrap:wrap}
+.badge {
+  display:inline-block;
+  padding:5px 8px;
+  background:#2364a0;
+  border-radius:15px;
+  font-size:11px;
+}
+.badge.green {background:#167c4b}
+.report {
+  background:var(--card);
+  padding:15px;
+  border-radius:8px;
+  margin-bottom:10px;
+}
+.hidden {display:none!important}
+#login {
+  max-width:400px;
+  margin:100px auto;
+}
+.message {margin:12px 0;color:#65d99a}
+@media(max-width:650px) {
+  .grid {grid-template-columns:1fr}
+  .full {grid-column:auto}
+  .movie {grid-template-columns:65px 1fr}
+  .movie img {width:65px;height:90px}
+  .actions {grid-column:1/-1}
+  header {padding:15px}
+}
+</style>
+</head>
+<body>
+
+<div id="login" class="panel">
+  <h2><i class="fa-solid fa-film" style="color:red"></i> MovieBox Admin</h2>
+  <p>Admin Login</p>
+  <form id="loginForm">
+    <div class="field">
+      <label>Email</label>
+      <input type="email" id="email" required>
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" required>
+    </div>
+    <button class="primary" style="width:100%">Login</button>
+  </form>
+  <p id="loginMessage"></p>
+</div>
+
+<div id="dashboard" class="hidden">
+<header>
+  <div class="logo"><i class="fa-solid fa-film"></i> MovieBox Admin</div>
+  <button class="secondary" onclick="logout()">Logout</button>
+</header>
+
+<main>
+<section class="panel">
+  <h2>Dashboard</h2>
+  <p>Total Movies: <strong id="movieCount">0</strong></p>
+  <p>Broken Reports: <strong id="reportCount">0</strong></p>
+</section>
+
+<section class="panel">
+  <h2 id="formTitle">Add New Movie</h2>
+  <form id="movieForm">
+    <div class="grid">
+      <div class="field">
+        <label>Movie Title *</label>
+        <input id="title" required maxlength="120">
+      </div>
+      <div class="field">
+        <label>Genre *</label>
+        <select id="genre" required>
+          <option value="">Select Genre</option>
+          <option>Action</option>
+          <option>Comedy</option>
+          <option>Drama</option>
+          <option>Horror</option>
+          <option>Sci-Fi</option>
+          <option>Romance</option>
+          <option>Thriller</option>
+          <option>Animation</option>
+          <option>Adventure</option>
+          <option>Fantasy</option>
+        </select>
+      </div>
+      <div class="field full">
+        <label>Poster Image URL *</label>
+        <input type="url" id="poster" required>
+      </div>
+      <div class="field full">
+        <label>Play Online URL *</label>
+        <input type="url" id="playUrl" required>
+      </div>
+      <div class="field full">
+        <label>Download URL *</label>
+        <input type="url" id="downloadUrl" required>
+      </div>
+      <div class="field full">
+        <label>Description *</label>
+        <textarea id="description" required></textarea>
+      </div>
+    </div>
+    <button class="primary" id="saveBtn">Add Movie</button>
+    <button type="button" class="secondary hidden" id="cancelBtn" onclick="resetForm()">Cancel</button>
+  </form>
+  <p id="formMessage" class="message"></p>
+</section>
+
+<section class="panel">
+  <h2>Manage Movies</h2>
+  <input class="search" id="search" placeholder="Search movies by title or genre...">
+  <div id="movieList">Loading movies...</div>
+</section>
+
+<section class="panel">
+  <h2>Broken Link Reports</h2>
+  <div id="reportList">No reports.</div>
+</section>
+</main>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+
+<script>
+// REPLACE WITH YOUR FIREBASE PROJECT CREDENTIALS
+const firebaseConfig = {
+  apiKey: "AIzaSyB1uObMlDhgFUQGGyY8Y84s_r2tRRRcpbA",
+  authDomain: "movieapp-4a119.firebaseapp.com",
+  databaseURL: "https://movieapp-4a119-default-rtdb.firebaseio.com",
+  projectId: "movieapp-4a119",
+  storageBucket: "movieapp-4a119.firebasestorage.app",
+  messagingSenderId: "263986733967",
+  appId: "1:263986733967:web:1d436d910fdb685588a1fa"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.database();
+
+let currentUser = null;
+let movies = {};
+let reports = {};
+let editingId = null;
+
+const $ = id => document.getElementById(id);
+
+function safeUrl(value) {
+  try {
+    const url = new URL(value);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+  } catch {
+    return "";
+  }
+}
+
+function escapeHTML(value="") {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#39;"
+  })[c]);
+}
+
+// ADMIN AUTHENTICATION
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("loginMessage").textContent = "Signing in...";
+  try {
+    await auth.signInWithEmailAndPassword(
+      $("email").value.trim(),
+      $("password").value
+    );
+  } catch(error) {
+    $("loginMessage").textContent = error.message;
+  }
+});
+
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+
+  if (!user) {
+    $("login").classList.remove("hidden");
+    $("dashboard").classList.add("hidden");
+    return;
+  }
+
+  try {
+    const adminSnap = await db.ref("admins/" + user.uid).once("value");
+
+    if (adminSnap.val() !== true) {
+      await auth.signOut();
+      $("loginMessage").textContent = "You are not authorized as an admin.";
+      return;
+    }
+
+    $("login").classList.add("hidden");
+    $("dashboard").classList.remove("hidden");
+    loadMovies();
+    loadReports();
+  } catch(error) {
+    await auth.signOut();
+    $("loginMessage").textContent =
+      "Could not verify admin access: " + error.message;
+  }
+});
+
+async function logout() {
+  await auth.signOut();
+}
+
+// ADD OR UPDATE MOVIE
+$("movieForm").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  if (!currentUser) return;
+
+  const data = {
+    title: $("title").value.trim(),
+    genre: $("genre").value,
+    poster: safeUrl($("poster").value.trim()),
+    playUrl: safeUrl($("playUrl").value.trim()),
+    downloadUrl: safeUrl($("downloadUrl").value.trim()),
+    description: $("description").value.trim()
+  };
+
+  if (!data.title || !data.genre || !data.poster ||
+      !data.playUrl || !data.downloadUrl || !data.description) {
+    $("formMessage").textContent =
+      "Please complete all fields with valid URLs.";
+    return;
+  }
+
+  try {
+    if (editingId) {
+      await db.ref("movies/" + editingId).update({
+        ...data,
+        updatedAt: firebase.database.ServerValue.TIMESTAMP
+      });
+      $("formMessage").textContent = "Movie updated successfully!";
+    } else {
+      await db.ref("movies").push({
+        ...data,
+        timestamp: firebase.database.ServerValue.TIMESTAMP,
+        ratingTotal: 0,
+        ratingCount: 0
+      });
+      $("formMessage").textContent = "Movie added successfully!";
+    }
+    resetForm();
+  } catch(error) {
+    $("formMessage").textContent = error.message;
+  }
+});
+
+// LOAD MOVIES IN REAL TIME
+function loadMovies() {
+  db.ref("movies").on("value", snapshot => {
+    movies = snapshot.val() || {};
+    renderMovies();
+  }, error => {
+    $("movieList").textContent = error.message;
+  });
+}
+
+function renderMovies() {
+  const search = $("search").value.toLowerCase();
+
+  const list = Object.entries(movies).filter(([id,m]) =>
+    (m.title || "").toLowerCase().includes(search) ||
+    (m.genre || "").toLowerCase().includes(search)
+  );
+
+  $("movieCount").textContent = Object.keys(movies).length;
+
+  if (!list.length) {
+    $("movieList").innerHTML = "<p>No movies found.</p>";
+    return;
+  }
+
+  $("movieList").innerHTML = list.map(([id,m]) => {
+    const poster = safeUrl(m.poster) ||
+      "https://placehold.co/100x150?text=Poster";
+
+    const count = Number(m.ratingCount || 0);
+    const rating = count
+      ? (Number(m.ratingTotal || 0)/count).toFixed(1)
+      : "No ratings";
+
+    return `
+      <div class="movie">
+        <img src="${escapeHTML(poster)}"
+          alt="${escapeHTML(m.title)}"
+          onerror="this.src='https://placehold.co/100x150?text=Poster'">
+        <div>
+          <h3>${escapeHTML(m.title)}</h3>
+          <span class="badge">${escapeHTML(m.genre)}</span>
+          <span class="badge green">Online</span>
+          <p>★ ${rating} · ${count} votes</p>
+          <p>${escapeHTML((m.description || "").slice(0,100))}</p>
+        </div>
+        <div class="actions">
+          <button class="green" onclick="editMovie('${escapeHTML(id)}')">Edit</button>
+          <button class="danger" onclick="deleteMovie('${escapeHTML(id)}')">Delete</button>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+$("search").addEventListener("input", renderMovies);
+
+// EDIT MOVIE
+function editMovie(id) {
+  const m = movies[id];
+  if (!m) return;
+
+  editingId = id;
+  $("title").value = m.title || "";
+  $("genre").value = m.genre || "";
+  $("poster").value = m.poster || "";
+  $("playUrl").value = m.playUrl || "";
+  $("downloadUrl").value = m.downloadUrl || "";
+  $("description").value = m.description || "";
+
+  $("formTitle").textContent = "Edit Movie";
+  $("saveBtn").textContent = "Update Movie";
+  $("cancelBtn").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+// DELETE MOVIE
+async function deleteMovie(id) {
+  if (!confirm("Are you sure you want to delete this movie?")) return;
+
+  try {
+    await db.ref("movies/" + id).remove();
+    alert("Movie deleted successfully.");
+    if (editingId === id) resetForm();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+
+// RESET FORM
+function resetForm() {
+  editingId = null;
+  $("movieForm").reset();
+  $("formTitle").textContent = "Add New Movie";
+  $("saveBtn").textContent = "Add Movie";
+  $("cancelBtn").classList.add("hidden");
+  $("formMessage").textContent = "";
+}
+
+// BROKEN LINK REPORTS
+function loadReports() {
+  db.ref("reports").on("value", snapshot => {
+    reports = snapshot.val() || {};
+    renderReports();
+  }, error => {
+    $("reportList").textContent = error.message;
+  });
+}
+
+function renderReports() {
+  const list = Object.entries(reports);
+  $("reportCount").textContent = list.length;
+
+  if (!list.length) {
+    $("reportList").innerHTML = "<p>No broken link reports.</p>";
+    return;
+  }
+
+  $("reportList").innerHTML = list.map(([id,r]) => `
+    <div class="report">
+      <strong>${escapeHTML(r.movieTitle || "Unknown movie")}</strong>
+      <p>Movie ID: ${escapeHTML(r.movieId || "—")}</p>
+      <p>User: ${escapeHTML(r.userId || "Anonymous")}</p>
+      <p>Reported: ${r.timestamp
+        ? escapeHTML(new Date(r.timestamp).toLocaleString())
+        : "Date unavailable"}</p>
+      <button class="green"
+        onclick="resolveReport('${escapeHTML(id)}')">
+        Resolve
+      </button>
+    </div>
+  `).join("");
+}
+
+async function resolveReport(id) {
+  if (!confirm("Resolve this report?")) return;
+  try {
+    await db.ref("reports/" + id).remove();
+  } catch(error) {
+    alert(error.message);
+  }
+}
+</script>
+</body>
+</html>
